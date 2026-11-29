@@ -1,5 +1,8 @@
 {
   "schemaVersion": 1,
+  "aikido": {
+    "minVersion": "1.6.0"
+  },
   "skills": [
     {
       "name": "aikido-skill-example",

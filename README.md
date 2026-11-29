@@ -106,7 +106,7 @@ Generic people follow the [casting rules](skills/local-designer/references/peopl
 distinct faces and varied casting by default, configurable through the brief,
 without changing designed characters.
 
-Point `GIT_GROUP` in `prompts/hard_points/configuration/skills.cfg` at this
+Point `GIT_GROUP` in `.aikido/hard_points/configuration/skills.cfg` at this
 repository, then:
 
 ```text

@@ -1,5 +1,5 @@
 // Design charter for the local-designer skill: the project's visual identity, stored in the AI-KIDO Memory Bank
-// (prompts/gen/concepts/design/design-charter.md). Pure functions plus small file helpers.
+// (.aikido/gen/concepts/design/design-charter.md). Pure functions plus small file helpers.
 // No network, no call to any image engine. The charter holds text and hex colours only: never an image,
 // never an absolute path (a client mood board stays outside git, only its folder name is recorded).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { colourName, fromHex } from './design-tools.mjs';
 import { resolveDesignDir } from './design-target.mjs';
 
 export const CHARTER_FILE = 'design-charter.md';
-export const CHARTER_DIR = join('prompts', 'gen', 'concepts', 'design');
+export const CHARTER_DIR = join('.aikido', 'gen', 'concepts', 'design');
 export const STATUSES = ['draft', 'active'];
 export const ROLES = ['primary', 'accent', 'secondary', 'neutral'];
 const BEGIN = '<!-- design-charter:begin -->';
@@ -179,11 +179,11 @@ export function parseCharter(text) {
 // Files
 // ---------------------------------------------------------------------------
 
-// The project root is the nearest parent that holds prompts/gen (the AI-KIDO Memory Bank).
+// The project root is the nearest parent that holds .aikido/gen (the AI-KIDO Memory Bank).
 export function findProjectRoot(start = process.cwd()) {
   let dir = resolve(start);
   for (;;) {
-    if (existsSync(join(dir, 'prompts', 'gen'))) return dir;
+    if (existsSync(join(dir, '.aikido', 'gen'))) return dir;
     const parent = dirname(dir);
     if (parent === dir) return null;
     dir = parent;
@@ -201,7 +201,7 @@ export function charterFile({ dir, root, cwd = process.cwd(), env = process.env 
 }
 
 export function loadCharter(file) {
-  if (!file || !existsSync(file)) throw new Error(`No design charter at ${file ?? 'prompts/gen/concepts/design/design-charter.md'}. Create it with: charter init (command /aikido-init-design).`);
+  if (!file || !existsSync(file)) throw new Error(`No design charter at ${file ?? '.aikido/gen/concepts/design/design-charter.md'}. Create it with: charter init (command /aikido-init-design).`);
   const text = readFileSync(file, 'utf8');
   return { file, text, ...parseCharter(text) };
 }

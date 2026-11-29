@@ -7,13 +7,13 @@
 Registers the `local-designer` skill, its eight commands and its two agents (agent-aikido-art-director and
 agent-aikido-image-analyst, which reads images silently) in an AI-KIDO project.
 Normally applied by `/skill-manage get --skill local-designer`, which copies the skill into
-`prompts/hard_points/system/local-designer/` and then follows this file.
+`.aikido/hard_points/system/local-designer/` and then follows this file.
 
 ## Prerequisites
 
 - macOS with the Draw Things app (API Server enabled: gRPC recommended, port 7860; HTTP also supported) for any generation
 - Node.js 18+ (no npm dependency); `cwebp` for WebP and thumbnails; ImageMagick or `sips` for image analysis
-- The skill in `prompts/hard_points/system/local-designer/`
+- The skill in `.aikido/hard_points/system/local-designer/`
 
 Browsing, `recommend`, `brief` and `moodboard build` without `--trial` work without Draw Things.
 
@@ -34,28 +34,28 @@ or model is updated through `setup` after verification, not by patching defaults
 ### 1. `skills_list.md`
 
 ```markdown
-- **local-designer** – Drive Draw Things (macOS) locally or remotely: render styles, agent-aikido-art-director and agent-aikido-image-analyst agents (images are read silently: the project's optional local vision model, otherwise the current model), client brief and mood board with a validation lock, sweeps, parameter knowledge base. – [`prompts/hard_points/system/local-designer/SKILL.md`](prompts/hard_points/system/local-designer/SKILL.md)
+- **local-designer** – Drive Draw Things (macOS) locally or remotely: render styles, agent-aikido-art-director and agent-aikido-image-analyst agents (images are read silently: the project's optional local vision model, otherwise the current model), client brief and mood board with a validation lock, sweeps, parameter knowledge base. – [`.aikido/hard_points/system/local-designer/SKILL.md`](.aikido/hard_points/system/local-designer/SKILL.md)
 ```
 
 ### 2. `commands_list.md`
 
 ```markdown
-- **aikido-init-design**: Create the project design charter in prompts/gen/concepts/design/ ([`aikido-init-design.md`](prompts/hard_points/system/local-designer/commands/aikido-init-design.md))
-- **aikido-design-charter**: Read, check, update and annotate the design charter; generate under its identity ([`aikido-design-charter.md`](prompts/hard_points/system/local-designer/commands/aikido-design-charter.md))
-- **aikido-design-audit**: Check images against the design charter palette ([`aikido-design-audit.md`](prompts/hard_points/system/local-designer/commands/aikido-design-audit.md))
-- **aikido-design-brief**: Write and validate the structured client brief ([`aikido-design-brief.md`](prompts/hard_points/system/local-designer/commands/aikido-design-brief.md))
-- **aikido-design-moodboard**: Build the client mood board and record the client's decision ([`aikido-design-moodboard.md`](prompts/hard_points/system/local-designer/commands/aikido-design-moodboard.md))
-- **aikido-design-render**: Generate images: draft, sweep, final behind the validation lock ([`aikido-design-render.md`](prompts/hard_points/system/local-designer/commands/aikido-design-render.md))
-- **aikido-design-style**: Choose, compare, compose and create render styles ([`aikido-design-style.md`](prompts/hard_points/system/local-designer/commands/aikido-design-style.md))
-- **aikido-design-config**: Configure image servers and batch pacing from the engines template ([`aikido-design-config.md`](prompts/hard_points/system/local-designer/commands/aikido-design-config.md))
-- **aikido-design-uikit**: Create and maintain the UI kit: tokens, components, icons, button and zone images ([`aikido-design-uikit.md`](prompts/hard_points/system/local-designer/commands/aikido-design-uikit.md))
+- **aikido-init-design**: Create the project design charter in .aikido/gen/concepts/design/ ([`aikido-init-design.md`](.aikido/hard_points/system/local-designer/commands/aikido-init-design.md))
+- **aikido-design-charter**: Read, check, update and annotate the design charter; generate under its identity ([`aikido-design-charter.md`](.aikido/hard_points/system/local-designer/commands/aikido-design-charter.md))
+- **aikido-design-audit**: Check images against the design charter palette ([`aikido-design-audit.md`](.aikido/hard_points/system/local-designer/commands/aikido-design-audit.md))
+- **aikido-design-brief**: Write and validate the structured client brief ([`aikido-design-brief.md`](.aikido/hard_points/system/local-designer/commands/aikido-design-brief.md))
+- **aikido-design-moodboard**: Build the client mood board and record the client's decision ([`aikido-design-moodboard.md`](.aikido/hard_points/system/local-designer/commands/aikido-design-moodboard.md))
+- **aikido-design-render**: Generate images: draft, sweep, final behind the validation lock ([`aikido-design-render.md`](.aikido/hard_points/system/local-designer/commands/aikido-design-render.md))
+- **aikido-design-style**: Choose, compare, compose and create render styles ([`aikido-design-style.md`](.aikido/hard_points/system/local-designer/commands/aikido-design-style.md))
+- **aikido-design-config**: Configure image servers and batch pacing from the engines template ([`aikido-design-config.md`](.aikido/hard_points/system/local-designer/commands/aikido-design-config.md))
+- **aikido-design-uikit**: Create and maintain the UI kit: tokens, components, icons, button and zone images ([`aikido-design-uikit.md`](.aikido/hard_points/system/local-designer/commands/aikido-design-uikit.md))
 ```
 
 ### 3. `agents_list.md`
 
 ```markdown
-| 🎨 **agent-aikido-art-director** | [agent-aikido-art-director.md](prompts/hard_points/system/local-designer/agents/agent-aikido-art-director.md) | Senior illustrator: turns a brief, an image or a project into a validated render style and images |
-| 👁️ **agent-aikido-image-analyst** | [agent-aikido-image-analyst.md](prompts/hard_points/system/local-designer/agents/agent-aikido-image-analyst.md) | Reads images silently: the project's optional local vision model (`vision ask` / `vision review`), otherwise the current model |
+| 🎨 **agent-aikido-art-director** | [agent-aikido-art-director.md](.aikido/hard_points/system/local-designer/agents/agent-aikido-art-director.md) | Senior illustrator: turns a brief, an image or a project into a validated render style and images |
+| 👁️ **agent-aikido-image-analyst** | [agent-aikido-image-analyst.md](.aikido/hard_points/system/local-designer/agents/agent-aikido-image-analyst.md) | Reads images silently: the project's optional local vision model (`vision ask` / `vision review`), otherwise the current model |
 ```
 
 ### 4. `.roo/commands/` and `.claude/commands/`
@@ -70,7 +70,7 @@ description: "Build the client mood board and record the client's decision"
 
 # Command aikido-design-moodboard
 
-This command runs the complete definition at `prompts/hard_points/system/local-designer/commands/aikido-design-moodboard.md`.
+This command runs the complete definition at `.aikido/hard_points/system/local-designer/commands/aikido-design-moodboard.md`.
 
 **EXECUTION**: Read and follow the complete command definition.
 ```
@@ -87,7 +87,7 @@ model: inherit
 
 # Art director
 
-Follow `prompts/hard_points/system/local-designer/agents/agent-aikido-art-director.md`.
+Follow `.aikido/hard_points/system/local-designer/agents/agent-aikido-art-director.md`.
 
 Use when: an image, a visual identity, a mood board or an illustration is requested.
 Do not use when: no image is needed or Draw Things is unavailable and the task is not about choosing a style.
@@ -106,7 +106,7 @@ model: inherit
 
 # Image analyst
 
-Follow `prompts/hard_points/system/local-designer/agents/agent-aikido-image-analyst.md`.
+Follow `.aikido/hard_points/system/local-designer/agents/agent-aikido-image-analyst.md`.
 
 Use when: an image has to be checked, described or compared (a render, a trial, a reference, a crop).
 Do not use when: only colour measures are needed (`analyze`), or no image is involved.
@@ -121,7 +121,7 @@ The reader is chosen silently: the local model set for the project if any, other
     name: 🎨 Art Director (Draw Things)
     roleDefinition: |-
       Senior illustrator and art director for Draw Things.
-      Full specification: prompts/hard_points/system/local-designer/agents/agent-aikido-art-director.md
+      Full specification: .aikido/hard_points/system/local-designer/agents/agent-aikido-art-director.md
       Method: brief, client mood board, validated direction, draft, tuning, final render. Checks every result before showing it.
     whenToUse: |-
       Use to create or restyle images, define a visual direction, build a client mood board or tune Draw Things parameters.
@@ -135,7 +135,7 @@ The reader is chosen silently: the local model set for the project if any, other
     name: 👁️ Image Analyst (reads images silently)
     roleDefinition: |-
       Reader of images for the local-designer skill. Uses the optional local vision model set in .local-designer.json, otherwise the current model when it can see images. Silent: never announces or tests the reader.
-      Full specification: prompts/hard_points/system/local-designer/agents/agent-aikido-image-analyst.md
+      Full specification: .aikido/hard_points/system/local-designer/agents/agent-aikido-image-analyst.md
       Method: precise question or checklist (vision checks / vision ask / vision review, or looking at the image), verdict with evidence.
     whenToUse: |-
       Use for any judgement on the pixels of an image: defects, text, pose, likeness to a reference, comparison of renders.
@@ -148,11 +148,11 @@ The reader is chosen silently: the local model set for the project if any, other
 ## Verification
 
 ```bash
-node prompts/hard_points/system/local-designer/scripts/local-designer.mjs discover
-node prompts/hard_points/system/local-designer/scripts/local-designer.mjs status
-node prompts/hard_points/system/local-designer/scripts/local-designer.mjs styles validate
-node prompts/hard_points/system/local-designer/scripts/local-designer.mjs recommend --brief "technical diagram for a proposal"
-node prompts/hard_points/system/local-designer/scripts/local-designer.mjs vision status
+node .aikido/hard_points/system/local-designer/scripts/local-designer.mjs discover
+node .aikido/hard_points/system/local-designer/scripts/local-designer.mjs status
+node .aikido/hard_points/system/local-designer/scripts/local-designer.mjs styles validate
+node .aikido/hard_points/system/local-designer/scripts/local-designer.mjs recommend --brief "technical diagram for a proposal"
+node .aikido/hard_points/system/local-designer/scripts/local-designer.mjs vision status
 ls .claude/commands/aikido-design-*.md .claude/agents/agent-aikido-art-director.md .claude/agents/agent-aikido-image-analyst.md
 grep "local-designer" skills_list.md
 ```

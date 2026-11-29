@@ -465,14 +465,14 @@ async function cmdStyles(opts) {
   return { status: problems.length ? 'error' : 'ok', count: Object.keys(styles).length, problems, without_thumbnail: withoutThumb };
 }
 
-// Design charter stored in the Memory Bank (prompts/gen/concepts/design/design-charter.md). See /aikido-init-design.
+// Design charter stored in the Memory Bank (.aikido/gen/concepts/design/design-charter.md). See /aikido-init-design.
 function cmdCharter(opts) {
   const [sub, arg] = opts._;
   const root = optStr(opts, 'root');
   const by = optStr(opts, 'by') ?? 'unknown';
   const file = charterFile({ dir: optStr(opts, 'dir'), root });
   const needFile = () => {
-    if (!file) throw new Error('No prompts/gen folder found above the current directory: run from the project, or pass --root <project> or --dir <folder>.');
+    if (!file) throw new Error('No .aikido/gen folder found above the current directory: run from the project, or pass --root <project> or --dir <folder>.');
     return file;
   };
   const styles = loadStyles();
@@ -499,7 +499,7 @@ function cmdCharter(opts) {
     const scan = scanDir ? scanProject(scanDir, styles, { limit: 5 }) : null;
     if (!briefFile && !track && !scan) throw new Error('Nothing to build the charter from: pass --moodboard <validated dir>, --brief <brief.json> and/or --scan [dir].');
     // Design target (<project>/design/design-charter.md): the project is the parent of the design folder.
-    // Legacy layout (<root>/prompts/gen/concepts/design/design-charter.md): five levels up.
+    // Legacy layout (<root>/.aikido/gen/concepts/design/design-charter.md): five levels up.
     const target = resolveDesignDir();
     const fallbackName = !file || optStr(opts, 'dir') ? 'project'
       : target && resolve(dirname(file)) === target ? basename(dirname(target))
@@ -972,7 +972,7 @@ const USAGE = `Usage: local-designer.mjs <command> [options]
   moodboard status D | html D    Show the state of each direction | rebuild the HTML page
   generate --moodboard D ...     Lock: refuses to run until a direction is validated; uses its style and the brief subject
   charter init [--moodboard D] [--brief f.json] [--scan [dir]] [--by who] [--force] [--dry-run] [--root P]
-                                 Create the design charter in prompts/gen/concepts/design/ (draft unless a direction is validated)
+                                 Create the design charter in .aikido/gen/concepts/design/ (draft unless a direction is validated)
   charter show|check|render      Read it | validate it (palette, style, text/JSON in sync) | rewrite the text from the JSON block
   charter activate --style NAME --by who [--note "..."]   Validate the style: the charter becomes active
   charter note "text" --by who   Add a decision to the log

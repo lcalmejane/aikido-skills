@@ -69,7 +69,7 @@ test('markdown links inside the skill point to existing files', () => {
     'commands/aikido-design-charter.md', 'commands/aikido-design-audit.md', 'commands/aikido-design-uikit.md', 'references/uikit.md'];
   const missing = [];
   for (const rel of files) {
-    for (const m of read(rel).matchAll(/\]\(((?!https?:|#|prompts\/)[^)\s#]+)\)/g)) {
+    for (const m of read(rel).matchAll(/\]\(((?!https?:|#|\.aikido\/)[^)\s#]+)\)/g)) {
       if (!existsSync(resolve(SKILL, dirname(rel), m[1]))) missing.push(`${rel} -> ${m[1]}`);
     }
   }

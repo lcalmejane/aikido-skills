@@ -47,7 +47,7 @@ read those settings; a port or model supplied during an exchange is updated
 through `setup`, not hard-coded into a script. Preserve this configuration
 during skill upgrades. See [local engine configuration](references/runtime-configuration.md).
 All `node scripts/...` examples run from the skill folder (`<skill-dir>`: where this `SKILL.md` lives, e.g.
-`prompts/hard_points/system/local-designer/` once installed). From elsewhere, use `node <skill-dir>/scripts/local-designer.mjs`.
+`.aikido/hard_points/system/local-designer/` once installed). From elsewhere, use `node <skill-dir>/scripts/local-designer.mjs`.
 
 Remote machine or cloud: `--url http://host:7860` or `DRAWTHING_URL`. Read
 [`references/local-and-cloud.md`](references/local-and-cloud.md) first: only local mode is verified, and
@@ -90,7 +90,7 @@ key of the nearest `.local-designer.json` above the current folder (relative to 
 { "design_dir": "design" }
 ```
 Everything in it is versioned with the project, so **no absolute path is ever written** and renders are webp (about 20-50 KB each).
-Without a target, the former layout applies: charter in `prompts/gen/concepts/design/`, mood boards in `~/local-designer-lab`,
+Without a target, the former layout applies: charter in `.aikido/gen/concepts/design/`, mood boards in `~/local-designer-lab`,
 and the CLI refuses a mood board folder inside a git repository (a client brief is not project source). Inside the target it is allowed.
 
 ### Design charter (the project's identity)
@@ -171,7 +171,7 @@ It refuses an `--out-dir` inside a git repository unless `--allow-in-repo` is gi
 image does not stop the sweep.
 
 ## Available Commands
-- `/aikido-init-design` – Create the project design charter (palette, typography, render style) in `prompts/gen/concepts/design/`
+- `/aikido-init-design` – Create the project design charter (palette, typography, render style) in `.aikido/gen/concepts/design/`
 - `/aikido-design-charter` – Read, check, update and annotate the charter; generate images under its identity
 - `/aikido-design-audit` – Check images or a folder against the charter palette and report the drift
 - `/aikido-design-config` – Configure image servers (type, address, port, protocol, model policy, concurrency) and batch prioritisation and pacing, from the engines template

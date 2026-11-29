@@ -1,6 +1,6 @@
 ---
 name: aikido-init-design
-description: Create the project's design charter (palette, typography, render style, constraints) in the project's design target (design/ or prompts/gen/concepts/design/)
+description: Create the project's design charter (palette, typography, render style, constraints) in the project's design target (design/ or .aikido/gen/concepts/design/)
 category: local-designer
 ---
 
@@ -8,7 +8,7 @@ category: local-designer
 
 ## Description
 
-Builds `prompts/gen/concepts/design/design-charter.md`: the visual identity of the project, read later by anyone
+Builds `.aikido/gen/concepts/design/design-charter.md`: the visual identity of the project, read later by anyone
 (human or agent) who generates an image. It is written from what already exists: a validated mood board
 direction, a client brief, and/or a scan of the project (README, style sheets, logos).
 
@@ -27,12 +27,12 @@ committed. Mood boards and renders stay in `~/local-designer-lab` (outside git).
 
 ## Prerequisites
 
-- An AI-KIDO project (`prompts/gen/` exists). Outside one, pass `--root <project>` or `--dir <folder>`.
+- An AI-KIDO project (`.aikido/gen/` exists). Outside one, pass `--root <project>` or `--dir <folder>`.
 - `<skill-dir>` is the folder holding `SKILL.md`. No image engine is needed: this command never generates an image.
 
 ## Behavior
 
-1. **Look first**: if `prompts/gen/concepts/design/design-charter.md` exists, run `charter show` and ask whether to
+1. **Look first**: if `.aikido/gen/concepts/design/design-charter.md` exists, run `charter show` and ask whether to
    update it (`/aikido-design-charter`) or rebuild it (`--force`). Never overwrite silently.
 2. **Choose the sources** with the user, in this order of trust:
    a. a **validated mood board**: `node <skill-dir>/scripts/local-designer.mjs charter init --moodboard <dir> --by "<who>"`
@@ -50,7 +50,7 @@ committed. Mood boards and renders stay in `~/local-designer-lab` (outside git).
    `charter activate --style NAME --by "<who>"` (the validator's name is mandatory).
 6. **Check**: `charter check` must report no error. Read the warnings out loud (missing palette, missing message).
 7. **Tell the user** what to do next: `generate --charter --prompt "<subject>" --out file.png`, and where the file is.
-   Remind that the charter is a project file: it goes in the commit with the rest of `prompts/gen/`.
+   Remind that the charter is a project file: it goes in the commit with the rest of `.aikido/gen/`.
 
 ## Rules
 

@@ -33,8 +33,8 @@ const track = { id: 'A', style: 'isometric-line', category: 'technical', descrip
 
 function project() {
   const root = tmp('proj');
-  mkdirSync(join(root, 'prompts', 'gen', 'concepts'), { recursive: true });
-  writeFileSync(join(root, 'prompts', 'gen', 'concepts', 'index.md'), '# Concepts\n\n## Available Files\n\n- [`a.md`](a.md): A\n');
+  mkdirSync(join(root, '.aikido', 'gen', 'concepts'), { recursive: true });
+  writeFileSync(join(root, '.aikido', 'gen', 'concepts', 'index.md'), '# Concepts\n\n## Available Files\n\n- [`a.md`](a.md): A\n');
   return root;
 }
 
@@ -113,12 +113,12 @@ test('the charter never contains an absolute path or an image', () => {
   assert.ok(!/\.(png|webp|jpe?g)/i.test(text));
 });
 
-test('findProjectRoot and charterFile locate prompts/gen from a sub folder', () => {
+test('findProjectRoot and charterFile locate .aikido/gen from a sub folder', () => {
   const root = project();
   try {
     mkdirSync(join(root, 'src', 'deep'), { recursive: true });
     assert.equal(findProjectRoot(join(root, 'src', 'deep')), root);
-    assert.equal(charterFile({ cwd: join(root, 'src') }), join(root, 'prompts', 'gen', 'concepts', 'design', 'design-charter.md'));
+    assert.equal(charterFile({ cwd: join(root, 'src') }), join(root, '.aikido', 'gen', 'concepts', 'design', 'design-charter.md'));
     assert.equal(charterFile({ dir: join(root, 'x') }), join(root, 'x', 'design-charter.md'));
     assert.equal(findProjectRoot(tmpdir()) === null || typeof findProjectRoot(tmpdir()) === 'string', true);
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -136,9 +136,9 @@ test('saveCharter keeps the free notes and registerInIndexes is idempotent', () 
     assert.match(readFileSync(file, 'utf8'), /Mes notes perso/);
     assert.equal(registerInIndexes(file).length, 2);
     assert.deepEqual(registerInIndexes(file), []);
-    const parent = readFileSync(join(root, 'prompts', 'gen', 'concepts', 'index.md'), 'utf8');
+    const parent = readFileSync(join(root, '.aikido', 'gen', 'concepts', 'index.md'), 'utf8');
     assert.equal(parent.split('\n').filter((l) => l.includes('design/index.md')).length, 1, 'one line, added once');
-    assert.ok(existsSync(join(root, 'prompts', 'gen', 'concepts', 'design', 'index.md')));
+    assert.ok(existsSync(join(root, '.aikido', 'gen', 'concepts', 'design', 'index.md')));
     assert.throws(() => loadCharter(join(root, 'missing.md')), /No design charter/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
@@ -217,7 +217,7 @@ test('CLI: outside a project the charter commands explain what to do', () => {
   try {
     const r = cli(['charter', 'show'], out);
     assert.equal(r.code, 1);
-    assert.match(r.json.error, /No prompts\/gen folder/);
+    assert.match(r.json.error, /No \.aikido\/gen folder/);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });
 

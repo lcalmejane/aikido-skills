@@ -19,7 +19,7 @@ subject, format, realism level, brand palette and forbidden terms. No image is g
 
 ## Behavior
 
-`<skill-dir>` is the folder holding `SKILL.md` (installed: `prompts/hard_points/system/local-designer/`).
+`<skill-dir>` is the folder holding `SKILL.md` (installed: `.aikido/hard_points/system/local-designer/`).
 
 1. **Entry point** (see `references/art-direction.md`):
    - a project folder → `node <skill-dir>/scripts/local-designer.mjs project-scan <dir>` (read-only), then confirm with the user what was inferred

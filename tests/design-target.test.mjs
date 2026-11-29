@@ -70,7 +70,7 @@ test('isInside is exact about folder boundaries', () => {
 test('the charter lives in the target; --root keeps the former layout; --dir wins', () => {
   const root = project();
   assert.equal(charterFile({ cwd: root, env: {} }), join(root, 'design', 'design-charter.md'));
-  assert.equal(charterFile({ root, cwd: root, env: {} }), join(root, 'prompts', 'gen', 'concepts', 'design', 'design-charter.md'));
+  assert.equal(charterFile({ root, cwd: root, env: {} }), join(root, '.aikido', 'gen', 'concepts', 'design', 'design-charter.md'));
   assert.equal(charterFile({ dir: join(root, 'x'), cwd: root, env: {} }), join(root, 'x', 'design-charter.md'));
 });
 
