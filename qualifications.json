@@ -81,6 +81,16 @@
       "zdr": { "status": "unknown" }
     },
     {
+      "id": "aikido/kimono-search",
+      "name": "kimono-search",
+      "source": "catalog",
+      "categories": ["code", "efficiency", "finops"],
+      "tags": ["universal"],
+      "icon": "code",
+      "recommendation": "install",
+      "zdr": { "status": "unknown" }
+    },
+    {
       "id": "aikido/local-designer",
       "name": "local-designer",
       "source": "catalog",

@@ -17,6 +17,13 @@
       "version": "5.5.0",
       "category": "generation",
       "path": "skills/local-designer"
+    },
+    {
+      "name": "kimono-search",
+      "description": "Use when finding code or documents by meaning or by name, reading many passages, mapping folders, measuring the impact of a change, or briefing parallel agents in a project indexed by Kimono: one shell command does several MCP calls, without loading any MCP tool. Do NOT use without a Kimono server, or to read one known file.",
+      "version": "1.0.0",
+      "category": "code",
+      "path": "skills/kimono-search"
     }
   ]
 }
