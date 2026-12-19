@@ -18,7 +18,7 @@ Type the whole line each time: hosts refuse to check a command hidden in a shell
 
 | You need | `<command> ...` |
 |---|---|
-| Where things live, several questions at once | `find "question \| code words" "question 2 \| code words" [--in src ui] [--limit 3] [--read]` |
+| Where things live, several questions at once | `find "question \| code words" "question 2 \| code words" [--limit 3] [--read]` |
 | Every use of exact names: complete list of files and lines | `uses name1 name2 [--in src]` |
 | Every line of a given shape, with its text | `lines "^export const" [--in src/api]` |
 | Role and public symbols of every file of a folder | `map src/api src/store` |
@@ -30,6 +30,9 @@ Type the whole line each time: hosts refuse to check a command hidden in a shell
 
 - **Several questions**: all of them in one `find`. In each one, write the question as the request words it, in
   its language, a bar, then the names the code would use: the first half matches comments, the second matches names. `--read` adds the best passage of each question. Ask again only for those still open.
+- **Whole project first**: `--in` only for a folder whose content you have already seen. A description of the project can be
+  wrong or incomplete. Limited, a command names what it left out on an `outside --in` line: look there before you conclude
+  that something does not exist.
 - **Document or discover folders**: one `map` gives the role and exactly what every file exports. Then one `read` for the
   few files whose line leaves a doubt.
 - **Change something everywhere**: `uses` for the exact extent, then the AI-KIDO refactoring engine, not one edit per file:

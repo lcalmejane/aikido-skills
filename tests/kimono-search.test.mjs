@@ -136,13 +136,25 @@ test('the root and absolute folders are understood, an unknown folder is refused
   put('src/a.ts', '');
   put('src/b.ts', '');
   for (const folders of [['--in', 'src/a.ts', 'src/b.ts'], ['--in', 'src/a.ts,src/b.ts'], ['--in', 'src/a.ts', '--in', 'src/b.ts']]) {
-    assert.equal((await k('uses', 'Session', ...folders)).out, '## Session: 2 lines in 2 files\nsrc/a.ts: 4\nsrc/b.ts: 4\n');
+    assert.equal((await k('uses', 'Session', ...folders)).out, '## Session: 2 lines in 2 files\nsrc/a.ts: 4\nsrc/b.ts: 4\noutside --in: src/ (unchecked files)\n');
   }
   assert.match((await k('find', 'Session', '--in', 'src/a.ts', 'src/b.ts')).out, /src\/a\.ts[\s\S]*src\/b\.ts/);
   assert.equal((await k('uses', 'send', '--in', join(root, 'src'))).out, '## send: 1 lines in 1 files\nsrc/b.ts: 4\n');
   const missing = await k('find', 'Session', '--in', 'lib');
   assert.equal(missing.code, 1);
   assert.match(missing.err, /--in lib: no such folder/);
+});
+
+test('a search limited by --in names what it leaves out: a wrong folder does not pass for an absence', async () => {
+  FILES['ext/local.ts'] = '// Starts the local server.\nexport const startupLimit = 20_000;';
+  try {
+    const found = (await k('find', 'startupLimit', '--in', 'src')).out;
+    assert.match(found, /## 1\. startupLimit\nnothing found\noutside --in, among the best of the project: ext\/local\.ts:2-2\n/);
+    assert.equal((await k('uses', 'startupLimit', '--in', 'src')).out, '## startupLimit: 0 lines in 0 files\noutside --in: ext/ (1 file)\n');
+    assert.match((await k('lines', 'startup[A-Z]', '--in', 'src')).out, /outside --in: ext\//);
+    for (const command of ['find', 'uses']) assert.doesNotMatch((await k(command, 'startupLimit')).out, /outside/);
+    assert.doesNotMatch((await k('find', 'openSession', '--in', 'src')).out, /outside/);
+  } finally { delete FILES['ext/local.ts']; }
 });
 
 test('a refusal or a missing server is said in one line, without any token', async () => {
