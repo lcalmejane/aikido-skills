@@ -143,7 +143,7 @@ async function find(call, questions, { in: folders = [undefined], limit = 3, rea
   const wordings = questions.map((q) => q.split('|').map((x) => x.trim()).filter(Boolean));
   // limited to folders, the whole project is searched too: a wrong folder must not pass for an absence
   const limited = folders[0] !== undefined, scopes = limited ? [...folders, undefined] : folders;
-  const perFolder = await Promise.all(scopes.map((folder) => search(call, wordings.flat(), { mode: 'hybrid', limit: 60, snap: 'symbol', ...(folder ? { pathPrefix: folder } : {}) })));
+  const perFolder = await Promise.all(scopes.map((folder) => search(call, wordings.flat(), { mode: 'hybrid', limit: limited && !folder ? 15 : 60, snap: 'symbol', ...(folder ? { pathPrefix: folder } : {}) })));
   const answers = perFolder.flat();
   const merged = (parts) => {
     let i = 0;
