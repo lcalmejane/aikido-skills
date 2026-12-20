@@ -16,8 +16,7 @@ const HELP = `Usage: node kimono.mjs <command> [arguments] [--in <folder> ...]
   impact <path> ...                  files that depend on these ones
   check                              which server answers, and how fast
 
-Paths are relative to the project root. --in limits find, uses and lines to one or more folders; what else matches in
-the rest of the project is named on an "outside --in" line.`;
+Paths are relative to the project root. --in limits find, uses and lines to one or more folders.`;
 
 const MAX_QUERIES = 20, MAX_RANGES = 50, BYTES = 262_144;
 const TEST = /(^|\/)(tests?|__tests__|spec)\/|[._-](test|spec)\.[^/]+$|(^|\/)test_[^/]+\.py$/i;
@@ -136,27 +135,18 @@ export function rankByRole(files, wordings, roles) {
   return [...files].sort((a, b) => last(a.path) - last(b.path) || b.score + (bonus.get(b) ?? 0) - a.score - (bonus.get(a) ?? 0));
 }
 
-/** Whether a path is in one of the folders given after --in. */
-const within = (folders) => (path) => folders.some((f) => path === f || path.startsWith(`${f}/`));
-
 async function find(call, questions, { in: folders = [undefined], limit = 3, read }) {
   const wordings = questions.map((q) => q.split('|').map((x) => x.trim()).filter(Boolean));
-  // limited to folders, the whole project is searched too: a wrong folder must not pass for an absence
-  const limited = folders[0] !== undefined, scopes = limited ? [...folders, undefined] : folders;
-  const perFolder = await Promise.all(scopes.map((folder) => search(call, wordings.flat(), { mode: 'hybrid', limit: limited && !folder ? 15 : 60, snap: 'symbol', ...(folder ? { pathPrefix: folder } : {}) })));
-  const answers = perFolder.flat();
-  const merged = (parts) => {
-    let i = 0;
-    return wordings.map((w) => {
-      const from = i;
-      i += w.length;
-      return merge(parts.flatMap((p) => p.slice(from, i)));
-    });
-  };
-  const candidates = merged(perFolder.slice(0, folders.length)), whole = limited ? merged(perFolder.slice(-1)) : [];
-  const roles = await heads(call, [...new Set([...candidates, ...whole].flat().map((h) => h.path))]);
-  const inside = within(folders);
-  const outside = whole.map((c, n) => rankByRole(c, wordings[n], roles).slice(0, limit).filter((h) => !inside(h.path)));
+  const perFolder = [];
+  for (const folder of folders) perFolder.push(await search(call, wordings.flat(), { mode: 'hybrid', limit: 60, snap: 'symbol', ...(folder ? { pathPrefix: folder } : {}) }));
+  const answers = perFolder.flat(), size = wordings.flat().length;
+  let i = 0;
+  const candidates = wordings.map((w) => {
+    const from = i;
+    i += w.length;
+    return merge(folders.flatMap((_, f) => answers.slice(f * size + from, f * size + i)));
+  });
+  const roles = await heads(call, [...new Set(candidates.flat().map((h) => h.path))]);
   const hits = candidates.map((c, n) => rankByRole(c, wordings[n], roles).slice(0, limit));
   const flat = hits.flat();
   const { found } = await passages(call, flat.map((h) => ({ path: h.path, startLine: h.range[0], endLine: h.range[0] })));
@@ -165,12 +155,10 @@ async function find(call, questions, { in: folders = [undefined], limit = 3, rea
   questions.forEach((q, n) => {
     out.push(`## ${n + 1}. ${q}`);
     if (!hits[n].length) out.push('nothing found');
-    const others = outside[n] ?? [];
     for (const h of hits[n]) {
       const line = at(h.path, h.range[0])?.trim();
       out.push(`${h.path}:${h.range.join('-')}${roles.get(h.path) ? `  ${clip(roles.get(h.path), 200)}` : ''}${line && h.range[0] > 1 ? `\n    ${clip(line, 140)}` : ''}`);
     }
-    if (others.length) out.push(`outside --in, among the best of the project: ${others.map((h) => `${h.path}:${h.range.join('-')}`).join(', ')}`);
   });
   if (read) out.push(await readAll(call, [...new Set(hits.flatMap((h) => (h[0] ? [`${h[0].path}:${h[0].range.join('-')}`] : [])))]));
   return out.join('\n');
@@ -219,34 +207,11 @@ const everywhere = async (call, pattern, folders = [undefined]) => {
   return [...found];
 };
 
-/** One line on what a search limited by --in leaves out: files per folder at the root of the project. */
-async function leftOut(call, pattern, folders) {
-  if (!folders) return [];
-  const inside = within(folders), count = new Map();
-  const files = async (folder) => {
-    const [s] = await search(call, [`(?-i)${pattern}`], { mode: 'regex', limit: 100, ...(folder ? { pathPrefix: folder } : {}) });
-    return { cut: s.truncated, paths: (s.results ?? []).map((r) => r.path).filter((path) => !inside(path) && !METHOD.test(path)) };
-  };
-  const all = await files();
-  if (!all.cut) for (const path of all.paths) {
-    const place = path.includes('/') ? `${path.split('/')[0]}/` : path;
-    count.set(place, (count.get(place) ?? 0) + 1);
-  } else { // too many files for one answer: folder by folder
-    const places = (await tree(call, undefined, 1)).filter(({ path }) => !inside(path) && !METHOD.test(`${path}/`));
-    for (const group of chunks(places, 6)) for (const [place, { cut, paths }] of await Promise.all(group.map(async ({ path, dir }) => [dir ? `${path}/` : path, await files(path)]))) {
-      if (paths.length) count.set(place, cut ? `${paths.length} or more` : paths.length);
-      else if (cut) count.set(place, 'unchecked');
-    }
-  }
-  return count.size ? [`outside --in: ${[...count].map(([place, n]) => (place.endsWith('/') ? `${place} (${n} ${n === 1 ? 'file' : 'files'})` : place)).join(', ')}`] : [];
-}
-
 async function uses(call, names, { in: folders }) {
   const out = [];
   for (const name of names) {
-    const pattern = `${/^\w/.test(name) ? '\\b' : ''}${literal(name)}${/\w$/.test(name) ? '\\b' : ''}`;
-    const found = await everywhere(call, pattern, folders);
-    out.push(`## ${name}: ${found.reduce((n, [, l]) => n + l.length, 0)} lines in ${found.length} files`, ...found.map(([p, l]) => `${p}: ${l.join(' ')}`), ...await leftOut(call, pattern, folders));
+    const found = await everywhere(call, `${/^\w/.test(name) ? '\\b' : ''}${literal(name)}${/\w$/.test(name) ? '\\b' : ''}`, folders);
+    out.push(`## ${name}: ${found.reduce((n, [, l]) => n + l.length, 0)} lines in ${found.length} files`, ...found.map(([p, l]) => `${p}: ${l.join(' ')}`));
   }
   return out.join('\n');
 }
@@ -256,7 +221,7 @@ async function lines(call, patterns, { in: folders }) {
   for (const pattern of patterns) {
     const found = await everywhere(call, pattern, folders);
     const at = index((await passages(call, found.flatMap(([path, l]) => l.map((n) => ({ path, startLine: n, endLine: n }))))).found);
-    out.push(`## ${pattern}`, ...found.flatMap(([p, l]) => [p, ...l.map((n) => `  ${n}: ${clip((at(p, n) ?? '').trim(), 200)}`)]), ...await leftOut(call, pattern, folders));
+    out.push(`## ${pattern}`, ...found.flatMap(([p, l]) => [p, ...l.map((n) => `  ${n}: ${clip((at(p, n) ?? '').trim(), 200)}`)]));
   }
   return out.join('\n');
 }
