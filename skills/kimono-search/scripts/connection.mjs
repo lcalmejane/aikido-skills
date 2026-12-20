@@ -3,7 +3,7 @@
 // Tokens come from the environment or the host's own configuration; they are never printed nor written.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, unlinkSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, statSync, unlinkSync } from 'node:fs';
 import { connect as dial, createServer } from 'node:net';
 import { homedir, tmpdir, userInfo } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -101,9 +101,14 @@ async function openHttp(server) {
   };
 }
 
+/** Text of a launcher script: once an update has rewritten it, a helper started before must not be reused. */
+function launcherText(command) {
+  try { return statSync(command).size < 65_536 ? readFileSync(command, 'utf8') : ''; } catch { return ''; }
+}
+
 /** Private address of the helper of this server: its folder belongs to the user alone. */
 function address(server) {
-  const key = createHash('sha256').update(JSON.stringify([HELPER, server.root, server.command, server.args, server.env])).digest('hex').slice(0, 16);
+  const key = createHash('sha256').update(JSON.stringify([HELPER, server.root, server.command, server.args, server.env, launcherText(server.command)])).digest('hex').slice(0, 16);
   if (process.platform === 'win32') return `\\\\.\\pipe\\kimono-search-${userInfo().username}-${key}`;
   const dir = join(tmpdir(), `kimono-search-${process.getuid()}`);
   mkdirSync(dir, { recursive: true, mode: 0o700 });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -153,7 +153,7 @@ test('a refusal or a missing server is said in one line, without any token', asy
 });
 
 test('a stdio server is started once and reused, and its variables never reach a command line', { skip: process.platform === 'win32' }, async () => {
-  put('server.mjs', `import { appendFileSync } from 'node:fs'; import { createInterface } from 'node:readline';
+  put('server.mjs', `import { chmodSync, appendFileSync } from 'node:fs'; import { createInterface } from 'node:readline';
 appendFileSync('starts', process.pid + ' ' + process.ppid + '\\n');
 createInterface({ input: process.stdin }).on('line', (l) => { const m = JSON.parse(l); if (m.id) console.log(JSON.stringify({ jsonrpc: '2.0', id: m.id, result: m.method === 'tools/call' ? { content: [{ text: JSON.stringify({ nodes: [{ id: 'src/z.ts', depth: 1 }] }) }] } : {} })); });`);
   put('.mcp.json', JSON.stringify({ mcpServers: { kimono: { type: 'stdio', command: process.execPath, args: ['server.mjs'], env: { SECRET: TOKEN } } } }));
@@ -166,4 +166,41 @@ createInterface({ input: process.stdin }).on('line', (l) => { const m = JSON.par
     assert.equal(starts.length, 1);
     assert.doesNotMatch(execFileSync('ps', ['-o', 'command=', '-p', String(helper)], { encoding: 'utf8' }), new RegExp(TOKEN));
   } finally { process.kill(helper); }
+});
+
+test('without the search by meaning, the reason and what to do are said', async () => {
+  const search = TOOLS.aikido_search;
+  let error, mode = 'semantic';
+  TOOLS.aikido_search = (input) => ({ searches: search(input).searches.map((s) => ({ ...s, status: 'partial', branches: [{ mode, status: 'not-ready', error }] })) });
+  try {
+    error = 'Semantic index is preparing. Poll aikido_index status.';
+    assert.match((await k('check')).out, /text only.*try again in a few seconds/);
+    error = 'Embedding model code requires an explicitly confirmed download.';
+    assert.match((await k('check')).out, /text only.*KIMONO_MODELS_DIR/);
+    assert.match((await k('find', 'Session')).out, /^\(text only.*KIMONO_MODELS_DIR/);
+    mode = 'text';
+    error = 'spawn /old/fgr ENOENT';
+    assert.match((await k('check')).out, /search by words failed.*reload the editor/);
+    mode = 'semantic';
+    error = 'disk full';
+    assert.match((await k('check')).out, /text only.*disk full/);
+  } finally { TOOLS.aikido_search = search; }
+  assert.match((await k('check')).out, /search by meaning ready\.$/m);
+});
+
+test('a server started before an update of its launcher is not reused', { skip: process.platform === 'win32' }, async () => {
+  put('server.mjs', `import { chmodSync, appendFileSync } from 'node:fs'; import { createInterface } from 'node:readline';
+appendFileSync('starts', process.ppid + '\\n');
+createInterface({ input: process.stdin }).on('line', (l) => { const m = JSON.parse(l); if (m.id) console.log(JSON.stringify({ jsonrpc: '2.0', id: m.id, result: m.method === 'tools/call' ? { content: [{ type: 'text', text: '{"nodes":[]}' }] } : {} })); });`);
+  const launcher = (version) => { put('launch', `#!/bin/sh\n# ${version}\nexec '${process.execPath}' server.mjs\n`); chmodSync(join(root, 'launch'), 0o755); };
+  put('.mcp.json', JSON.stringify({ mcpServers: { kimono: { type: 'stdio', command: join(root, 'launch'), args: [] } } }));
+  const starts = () => readFileSync(join(root, 'starts'), 'utf8').trim().split('\n');
+  try {
+    launcher('1');
+    for (let i = 0; i < 2; i++) assert.equal((await run(['impact', 'a'])).code, 0);
+    assert.equal(starts().length, 1);
+    launcher('2');
+    assert.equal((await run(['impact', 'a'])).code, 0);
+    assert.equal(starts().length, 2);
+  } finally { for (const pid of starts()) process.kill(Number(pid)); }
 });

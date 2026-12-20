@@ -64,6 +64,18 @@ async function search(call, queries, options) {
   return all;
 }
 
+/** What is missing from a partial answer, why, and what to do about it; undefined when the whole search answered. */
+function missingPart(answers) {
+  const partial = answers.find((a) => a.status === 'partial');
+  if (!partial) return undefined;
+  const { mode, error = '' } = partial.branches?.find((b) => b.status !== 'ok') ?? {};
+  if (mode === 'text') return `search by meaning only, the search by words failed: ${error}${/ENOENT/.test(error) ? ' (the server was updated or moved: reload the editor, then start again)' : ''}`;
+  const text = 'text only, no search by meaning: ';
+  if (/confirmed download/i.test(error)) return `${text}this server finds no model. Install the models in the Kimono settings, or set KIMONO_MODELS_DIR of the kimono server in the MCP file to the folder that holds them (the VS Code extension writes it)`;
+  if (!error || /preparing/i.test(error)) return `${text}the index is being prepared, try again in a few seconds`;
+  return text + error;
+}
+
 async function passages(call, ranges) {
   const found = [], errors = [];
   for (let rest = ranges; rest.length;) {
@@ -151,7 +163,8 @@ async function find(call, questions, { in: folders = [undefined], limit = 3, rea
   const flat = hits.flat();
   const { found } = await passages(call, flat.map((h) => ({ path: h.path, startLine: h.range[0], endLine: h.range[0] })));
   const at = index(found);
-  const out = answers.some((a) => a.status === 'partial') ? ['(part of the index is not ready: some answers come from the text only)'] : [];
+  const reason = missingPart(answers);
+  const out = reason ? [`(${reason})`] : [];
   questions.forEach((q, n) => {
     out.push(`## ${n + 1}. ${q}`);
     if (!hits[n].length) out.push('nothing found');
@@ -289,8 +302,8 @@ async function impact(call, targets) {
 
 async function check(call, _, __, server) {
   const start = performance.now();
-  const [s] = await search(call, ['project'], { mode: 'hybrid', limit: 1 });
-  return `Kimono answers (${server.kind}, from ${server.source}) in ${Math.round(performance.now() - start)} ms; meaning search ${s.status === 'partial' ? 'not ready: text only' : 'ready'}.`;
+  const reason = missingPart(await search(call, ['project'], { mode: 'hybrid', limit: 1 }));
+  return `Kimono answers (${server.kind}, from ${server.source}) in ${Math.round(performance.now() - start)} ms; ${reason ?? 'search by meaning ready'}.`;
 }
 
 const COMMANDS = { find, uses, lines, map, read: readAll, impact, check };
