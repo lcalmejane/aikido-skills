@@ -28,6 +28,10 @@ Type the whole line each time: hosts refuse to check a command hidden in a shell
 
 ## Recipes
 
+- **One known name or place**: search it directly, nothing to prepare. Otherwise **start from the task profile** when
+  there is one (one line written before the first call: nature, precision, scope, risk). Scope gives
+  `--in` once you know the folder; **exact** (a value, a place, a name): `find --read`, then, when two candidates appear,
+  keep the one the request's words describe and name the other; **overview**: `map`, then `read` only what leaves a doubt.
 - **Several questions**: all of them in one `find`. In each one, write the question as the request words it, in
   its language, a bar, then the names the code would use: the first half matches comments, the second matches names. `--read` adds the best passage of each question. Ask again only for those still open.
 - **Whole project first**: `--in` only for a folder whose content you have already seen. A description of the project can be
