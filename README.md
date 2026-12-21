@@ -8,6 +8,7 @@ repositories from which compatible skills can be imported.
 | Skill | Category | Purpose |
 |---|---|---|
 | `local-designer` | generation | Local image design: agent-aikido-art-director agent, agent-aikido-image-analyst agent (reads images silently: the project's optional local vision model, otherwise the current model), client brief and mood board with validation lock before generation, UI kit from the brand colours (five personalities, light/dark tokens checked for contrast, components, icons, WebP button and zone images), 29 illustrated render styles, style recommendation (brief, image, project), sweeps, parameter knowledge base. Connector: Draw Things (ComfyUI planned) |
+| `tameshigiri` | testing | Tests with the TAMeshigiri bench: requirements, scenarios, fixtures, campaigns, artefacts, runs, benchmarks and contracts kept in files, with agents and commands for test-first, acceptance and CI. Delivered with tameshigiri (`tameshigiri skill install --host <host>`) |
 | `kimono-search` | code | Shell commands that search, read, map folders and measure impact in batches with a Kimono server, without loading its MCP tools |
 | `aikido-skill-example` | example | Minimal skeleton to copy |
 
@@ -19,7 +20,7 @@ catalog and are not published here.
 
 | Path | Purpose |
 |---|---|
-| `catalog.json` | AI-KIDO skills published here, ready to install |
+| `catalog.json` | AI-KIDO skills published here, ready to install; an entry with `install` instead of `path` is delivered by its tool, which writes the skill for the host |
 | `sources.json` | External repositories that `/skill-manage` can search and import from |
 | `qualifications.json` | Versioned categories and per-skill qualification, including curated external references |
 | `icons/` | Local SVG pictograms referenced by qualification entries |

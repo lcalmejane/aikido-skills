@@ -203,6 +203,14 @@ export function validateRepository(root = ROOT) {
       if (names.has(skill.name)) errors.push(`${label}: duplicate name`);
       names.add(skill.name);
       if (!skill.description || !skill.version) errors.push(`${label}: description and version are required`);
+      if (skill.install !== undefined) {
+        const tool = skill.install;
+        if (skill.path !== undefined || !isRecord(tool) || !isName(tool.tool) || !isText(tool.package) ||
+            !/^\d+\.\d+\.\d+$/.test(tool.minVersion ?? '') || typeof tool.command !== 'string' || !tool.command.startsWith(`${tool.tool} `)) {
+          errors.push(`${label}: install needs tool, package, minVersion and a command run by that tool, and no path`);
+        }
+        continue;
+      }
       if (!SAFE_PATH.test(skill.path ?? '')) {
         errors.push(`${label}: unsafe path`);
         continue;

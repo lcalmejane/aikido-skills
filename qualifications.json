@@ -91,6 +91,16 @@
       "zdr": { "status": "unknown" }
     },
     {
+      "id": "aikido/tameshigiri",
+      "name": "tameshigiri",
+      "source": "catalog",
+      "categories": ["testing", "development"],
+      "tags": ["universal"],
+      "icon": "code",
+      "recommendation": "install",
+      "zdr": { "status": "unknown" }
+    },
+    {
       "id": "aikido/local-designer",
       "name": "local-designer",
       "source": "catalog",

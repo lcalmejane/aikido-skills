@@ -24,6 +24,18 @@
       "version": "1.0.0",
       "category": "code",
       "path": "skills/kimono-search"
+    },
+    {
+      "name": "tameshigiri",
+      "description": "Tests with the TAMeshigiri bench (TAM): requirements, scenarios, datasets, fixtures, campaigns, artefacts, phases and steps, runs, benchmarks and contracts kept in files; agents and commands for test-first, acceptance and CI. Delivered and versioned with tameshigiri: the tool installs it for the host.",
+      "version": "0.3.0",
+      "category": "testing",
+      "install": {
+        "tool": "tameshigiri",
+        "package": "@aikido-method/tameshigiri-cli",
+        "minVersion": "0.3.0",
+        "command": "tameshigiri skill install --host <host>"
+      }
     }
   ]
 }

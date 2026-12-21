@@ -33,6 +33,18 @@ test('catalog entry without SKILL.md is rejected', () => {
   assert.match(errors.join('\n'), /SKILL\.md is missing/);
 });
 
+test('a skill delivered by its tool needs a full install entry and no path', () => {
+  const errors = withCopy((dir) => {
+    const file = join(dir, 'catalog.json');
+    const catalog = JSON.parse(readFileSync(file, 'utf8'));
+    const delivered = catalog.skills.find((skill) => skill.install);
+    delivered.path = 'skills/tameshigiri';
+    delivered.install.command = 'npx something install';
+    writeFileSync(file, JSON.stringify(catalog));
+  });
+  assert.match(errors.join('\n'), /install needs tool, package, minVersion and a command run by that tool, and no path/);
+});
+
 test('unsafe catalog path and non-https source are rejected', () => {
   const errors = withCopy((dir) => {
     const catalogFile = join(dir, 'catalog.json');
